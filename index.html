@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>My gym plan</title>
+<meta name="description" content="A gym tracker with a 3D figure that shows the form and muscles for every exercise, plus meals, water, weight and a daily knee check.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14120c);--ink:light-dark(#17150f,#f7f3e8);--mute:light-dark(#5c574a,#b8b19d);--soft:light-dark(#f3f2ee,#221f16);--line:light-dark(#dcd9cf,#3a3628);--blue:light-dark(#1546c0,#8fb0ff);--red:light-dark(#c8231a,#ff7d70);--yel:#ffc818;--k:#17150f;--mat:#1546c0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:76px}
+h1,h2,h3,p{margin:0}h1,h2,.big{font-family:"Big Shoulders Display","Arial Narrow",sans-serif;font-weight:800;line-height:1.02;text-wrap:balance}h1{font-size:clamp(42px,9vw,60px)}h2{font-size:32px}h3{font-size:17px;font-weight:700;line-height:1.3}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px;padding:0 14px;border-radius:8px}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select{height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;width:100%}input[type=range]{padding:0;border:0;accent-color:var(--blue)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}.sec{padding:28px 0}.mute{color:var(--mute)}.sm{font-size:14px}.row{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}.wr{flex-wrap:wrap}.stk>*+*{margin-top:12px}
+.pri{background:var(--k);color:#fff;font-weight:700}.yb{background:var(--yel);color:var(--k);font-weight:700}.gh{border:1.5px solid var(--line);font-weight:600}
+[hidden]{display:none!important}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{background:var(--yel);color:var(--k);padding-top:10px;overflow:hidden}.hero .top{min-height:44px}.hero button:focus-visible{outline-color:var(--k)}
+.hero h1{margin-top:6px}.hero .in{display:grid}.hero canvas{display:block;width:calc(100% + 32px);margin:0 -16px;height:min(38vh,320px);touch-action:pan-y;cursor:grab}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:20px}.chips button{background:#fff;color:var(--k);text-align:left;padding:7px 10px;line-height:1.2;display:grid;grid-template-columns:14px minmax(0,1fr);column-gap:8px;align-items:center}
+.chips i{width:14px;height:14px;border-radius:50%;border:2px solid var(--k);background:transparent}.chips .on i{background:var(--c)}.chips b{font-size:15px}.chips span{grid-column:2;font-size:13px;color:#5c574a}.chips .on{box-shadow:inset 0 -4px 0 var(--k)}
+@media(min-width:760px){.hero .in{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}.hero canvas{grid-column:2;grid-row:1/4;height:400px;width:calc(100% + 40px);margin:0}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="hero" id="hero"><div class="wrap">
+  <div class="row sp top"><b>My gym plan</b><div class="row" style="gap:0"><button data-a="day" data-v="-1" aria-label="Previous day">‹</button><span id="date" style="font-weight:600;min-width:84px;text-align:center"></span><button data-a="day" data-v="1" aria-label="Next day">›</button><button data-a="go" data-v="setup" style="font-weight:600;padding-right:0">Setup</button></div></div>
+  <div class="in"><div><h1 id="ttl">My gym plan</h1><p id="sub" style="margin-top:6px;font-weight:500"></p></div>
+  <canvas id="bar" role="img" aria-label="A barbell that gains one plate for each finished habit"></canvas>
+  <div><p id="plates" style="font-weight:700;margin:10px 0 8px"></p><div class="chips" id="chips"></div></div></div>
+</div></header>
+
+<style>
+.tl{list-style:none;margin:14px 0 0;padding:0}.tl li{display:grid;grid-template-columns:68px minmax(0,1fr) 48px;gap:8px;padding:12px 0;border-top:1px solid var(--line);align-items:center}.tl time{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;align-self:start}.tl li.now{background:var(--yel);color:var(--k);margin:0 -16px;padding:12px 16px;border:0}.tl li.now .mute{color:#3f3a2a}.tl li.now+li{border:0}
+.ck{width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;justify-self:end}.now .ck{border-color:var(--k)}.ck[aria-pressed=true]{background:var(--mat);border-color:var(--mat)}.ck[aria-pressed=true]::after{content:"";width:18px;height:10px;border:solid #fff;border-width:0 0 3.5px 3.5px;transform:rotate(-45deg) translate(1px,-3px)}
+.note{background:var(--mat);color:#fff;padding:16px;border-radius:10px}.note button{background:#fff;color:var(--k);font-weight:700;margin-top:12px}.note.r{background:#b51d15}.note.y{background:var(--yel);color:var(--k)}
+.gls{display:grid;grid-template-columns:repeat(auto-fit,minmax(26px,1fr));gap:6px;margin:12px 0}.gls button{height:56px;min-height:0;padding:0;border:2px solid var(--blue);border-top-width:0;border-radius:2px 2px 9px 9px;background:linear-gradient(var(--mat),var(--mat)) bottom/100% 0% no-repeat;transition:background-size .4s}.gls .on{background-size:100% 82%}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1.5px solid var(--line);border-radius:10px;padding:3px;gap:3px}.seg button{padding:0 4px;font-weight:600;font-size:15px;line-height:1.15}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.days button{padding:0;font-weight:600;font-size:15px;background:var(--soft)}.days [aria-pressed=true]{background:var(--yel);color:var(--k)}.days .t{box-shadow:inset 0 -3px 0 var(--blue)}
+.exs{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-top:12px}.exs button{padding:0;text-align:left;background:var(--soft);border-radius:12px;overflow:hidden;display:block;height:100%;position:relative}.exs img,.exs .ph{display:block;width:100%;aspect-ratio:4/3;background:var(--mat);object-fit:cover}.exs div.b{padding:10px 12px 12px}.exs .off img{opacity:.35}.exs em{position:absolute;top:8px;left:8px;font-style:normal;font-size:13px;font-weight:700;background:var(--yel);color:var(--k);padding:2px 8px;border-radius:6px}.exs em.dn{background:#fff}
+.meal{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:4px 10px;padding:16px 0;border-top:1px solid var(--line)}.meal ul{margin:6px 0;padding-left:18px}
+.meal ul.it{list-style:none;padding:0}.it li{padding:3px 0}.op{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.ol{flex:1 0 100%;order:3;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}.ol button{text-align:left;background:var(--soft);padding:12px;display:grid;gap:3px;align-content:start;line-height:1.35}.ol [aria-pressed=true]{background:var(--yel);color:var(--k)}
+.pb{height:16px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:6px}.pb i{display:block;height:100%;background:var(--mat);border-radius:0 4px 4px 0;transition:width .4s}
+.two{display:grid;gap:28px}@media(min-width:800px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;align-items:end}.f label,.lb{font-weight:600;font-size:15px;display:block}.f input,.f select{margin-top:4px;font-weight:400}
+.cl{list-style:none;padding:0;margin:10px 0}.cl button{width:100%;text-align:left;display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);border-radius:0;align-items:start}.cl i{width:24px;height:24px;border:2px solid var(--mute);border-radius:6px}.cl [aria-pressed=true] i{background:var(--mat);border-color:var(--mat);box-shadow:inset 0 0 0 4px var(--bg)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}.cal button{aspect-ratio:1;min-height:0;padding:0;background:var(--soft);font-size:14px;font-weight:600}.cal .p1{background:#ffe9a6;color:var(--k)}.cal .p2{background:var(--yel);color:var(--k)}.cal .p3{background:var(--mat);color:#fff}.cal .td{outline:2px solid var(--ink)}
+svg.ch{display:block;width:100%;height:170px;overflow:visible;touch-action:pan-y}svg.ch text{font-size:13px;fill:var(--mute)}
+nav{position:fixed;inset:auto 0 0 0;background:var(--k);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}nav div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}nav button{color:#d9d4c4;font-weight:600;font-size:15px;min-height:60px;padding:0;border-radius:0}nav [aria-current]{background:var(--yel);color:var(--k)}nav button:focus-visible{outline-offset:-4px;outline-color:#fff}
+</style>
+<main id="v" class="wrap"><p class="sec mute">Loading your plan…</p></main>
+<footer class="wrap mute sm" style="padding-bottom:28px"><p id="sv" aria-live="polite"></p><p style="margin-top:6px">General fitness guidance, not a diagnosis. Your surgeon’s or physio’s instructions come before anything here.</p></footer>
+<nav aria-label="Pages"><div id="nav"></div></nav>
+
+<style>
+#pl{position:fixed;inset:0;z-index:10;background:var(--bg);display:grid;grid-template-rows:minmax(0,54%) minmax(0,1fr) auto}#pl.full{grid-template-rows:minmax(0,1fr) auto}#pl.full .sh{display:none}
+.stage{display:grid;grid-template-rows:minmax(0,1fr) auto auto;background:var(--mat);color:#fff;overflow:hidden}.cvw{position:relative;overflow:hidden}.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage .x{position:absolute;top:8px;right:8px;background:#fff;color:var(--k);font-weight:700}.stage .cam{position:absolute;top:8px;left:8px;display:flex;gap:4px}.stage .cam button{background:#0f3390;color:#fff;font-weight:600;font-size:14px;padding:0 11px}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#ov text{font:700 14px Barlow,sans-serif;fill:#fff;stroke:#0b2a7a;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}#dots button{position:absolute;left:0;top:0;width:44px;min-height:44px;margin:-22px;padding:0;display:grid;place-items:center}#dots i{width:26px;height:26px;border-radius:50%;background:#fff;color:var(--k);font:700 14px/26px Barlow,sans-serif;text-align:center;box-shadow:0 0 0 2px #0b2a7a}#dots button{transition:opacity .2s}#dots .off{opacity:.45}#dots .on i{background:var(--yel);transform:scale(1.25)}
+.stage .cam [aria-pressed=true]{background:var(--yel);color:var(--k)}.stage .vw{top:auto;bottom:8px}.tip{background:var(--yel);color:var(--k);padding:8px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;line-height:1.3}.tip button{background:var(--k);color:#fff;font-weight:700;font-size:14px;padding:0 12px}
+.pt{list-style:none;padding:0!important;margin:8px 0 0}.pt li+li{margin:0!important}.pt button{width:100%;text-align:left;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);border-radius:0;align-items:start;line-height:1.4}.pt i{font-style:normal;font-weight:700;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px}.pt .mn{background:#d8180e}.pt .hp{background:#ff8a5c}.pt [aria-pressed=true]{background:var(--yel);color:var(--k);margin:0 -8px;padding:10px 8px;width:calc(100% + 16px);border-radius:8px}.pt [aria-pressed=true] .mute{color:#3f3a2a}
+.cue{position:relative;padding:8px 12px 10px;background:#0f3390;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}.cue b{font-size:17px;line-height:1.2}.cue button{background:#fff;color:var(--k);font-weight:700;font-size:14px;padding:0 12px}.cue u{position:absolute;left:0;top:0;height:4px;background:var(--yel);width:0}
+.sh{overflow-y:auto;padding:16px 16px 24px}.sh ol,.sh ul{margin:6px 0 0;padding-left:20px}.sh li+li{margin-top:5px}
+.set{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;align-items:center;padding:6px 0}.set label{position:relative}.set label span{position:absolute;right:10px;top:11px;color:var(--mute);font-size:14px;pointer-events:none}
+.bot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.tm{background:var(--yel);color:var(--k);padding:8px 12px;border-radius:10px;margin-bottom:14px}.tm .big{font-size:34px;font-variant-numeric:tabular-nums}
+@media(min-width:900px){#big{display:none}#pl{grid-template:minmax(0,1fr) auto/minmax(0,3fr) minmax(360px,2fr)}.stage{grid-row:1/3}.sh{padding:24px}}
+</style>
+<section id="pl" role="dialog" aria-modal="true" aria-labelledby="pn" hidden>
+  <div class="stage" id="stage"><div class="cvw" id="cvw"><canvas id="cv" role="img" aria-label="3D figure performing the exercise. Drag to turn."></canvas>
+    <svg id="ov" aria-hidden="true"></svg><div id="dots"></div>
+    <div class="cam" role="group" aria-label="What to show"><button data-a="mode" data-v="m" id="mm">Muscles</button><button data-a="mode" data-v="p" id="mp">Posture</button></div><button class="x" data-a="close">Close</button>
+    <div class="cam vw" role="group" aria-label="View"><button data-a="view" data-v="0">Front</button><button data-a="view" data-v="90">Side</button><button data-a="view" data-v="180">Back</button><button data-a="big" id="big" aria-pressed="false">Bigger</button></div></div>
+    <div class="tip" id="tip" hidden><p aria-live="polite"><b id="tn"></b> <span id="tt"></span></p><button data-a="tnext" id="tx">Next</button><button data-a="tall">All</button></div>
+    <div class="cue"><u id="cp"></u><b id="cu" aria-live="off"></b><button data-a="slow" id="slow">Slow</button><button data-a="play" id="play">Pause</button></div></div>
+  <div class="sh" id="sh"></div>
+  <div class="bot"><button class="gh" data-a="prev">Back</button><button class="pri" data-a="done" id="dn" style="background:var(--mat)">Done, next</button><button class="gh" data-a="next">Skip</button></div>
+</section>
+<script src="data.js"></script><script src="guide.js"></script><script src="app.js"></script>
+</body></html>
