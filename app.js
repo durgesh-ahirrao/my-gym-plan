@@ -47,7 +47,7 @@
   const slots = () => set().goal === 'gain' ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 3, 4, 5];
   const kneeOf = d => { const q = dayDoc(d); if (q.pain == null) return ''; if (q.pain >= 5 || q.swell === 2 || q.gave) return 'r'; return q.pain >= 3 || q.swell === 1 ? 'y' : 'g'; };
   const blocked = (id, d) => { const e = EX[id], k = kneeOf(d); if (k === 'r' && e.load) return 'Skip today'; if (e.lock && !set().ok) return 'Needs physio OK'; if (e.lock && k === 'y') return 'Skip today'; return ''; };
-  const dose = (id, d) => EX[id].d[phase(d)], nset = s => +(s.match(/^(\d+) ×/) || [0, 1])[1], reps = s => +(s.match(/× (\d+)/) || [])[1] || '', timed = s => { const m = s.match(/(\d+) (s|min)/); return m ? +m[1] * (m[2] === 'min' ? 60 : 1) : 0; };
+  const dose = (id, d) => EX[id].d[phase(d)], nset = s => +(s.match(/^(\d+) ×/) || [0, 1])[1], reps = s => +(s.match(/× (\d+)/) || [])[1] || '', timed = s => { const m = s.match(/(\d+) (s|min)\b/); return m ? +m[1] * (m[2] === 'min' ? 60 : 1) : 0; };
   const isDone = (id, g, d) => { const q = dayDoc(d); if (g !== 'x') return !!q[g + ':' + id]; const a = q['x:' + id] || []; return a.length > 0 && a.filter(s => s && s.d).length >= nset(dose(id, d)); };
   const list = d => { const w = plan()[at(d).getDay()], o = []; for (const g of ['w', 'x', 'c']) for (const id of w[g]) o.push({ id, g }); return o; };
   const tally = d => {
